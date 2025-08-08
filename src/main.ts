@@ -1,17 +1,28 @@
-import { User } from "./models/User";
-import { Logger } from "./services/Logger";
-import { NotificationService } from "./services/NotificationService";
-import { EmailNotification } from "./services/EmailNotification";
-import { SMSNotification } from "./services/SMSNotification";
-import { PushNotification } from "./services/PushNotification";
+import { StripeFactory } from "./providers/stripe/StripeFactory";
+import { PaypalFactory } from "./providers/paypal/PaypalFactory";
+import { AppleFactory } from "./providers/apple/AppleFactory";
+import { PaymentContext } from "./app/PaymentContext";
 
+// Отримуємо провайдера з командного рядка
+const provider = process.argv[2]?.toLowerCase() || "stripe";
 
-const user = new User("example@email.com", "+380123456789", "device-token-abc");
-const logger = new Logger()
-const ns = new NotificationService()
+// Створюємо відповідну фабрику
+let factory;
+switch (provider) {
+  case "stripe":
+    factory = new StripeFactory();
+    break;
+  case "paypal":
+    factory = new PaypalFactory();
+    break;
+  case "apple":
+    factory = new AppleFactory();
+    break;
+  default:
+    console.error(`Unknown provider: ${provider}. Using Stripe as default.`);
+    factory = new StripeFactory();
+}
 
-ns.addChannel(new EmailNotification(logger))
-ns.addChannel(new SMSNotification(logger))
-ns.addChannel(new PushNotification(logger))
-
-ns.send(user, "Ваш платіж оброблено успішно!");
+// Створюємо контекст та обробляємо платіж
+const context = new PaymentContext(factory);
+context.processPayment(100);

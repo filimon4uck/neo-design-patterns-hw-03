@@ -1,35 +1,40 @@
-# 📢 Design Patterns – Homework 02: SOLID Notification System
+# 📢 Design Patterns – Homework 03: Payment System
 
 This is a homework project for the **Design Patterns** course.
 
 ## ✨ Description
 
-The project implements a **notification system** refactored according to the **SOLID principles**.  
-The system allows sending messages via multiple channels (Email, SMS, Push) in a flexible and extendable way.
+The project implements a **mock payment system** using the **Factory Method** and **Abstract Factory** design patterns.  
+The system supports multiple payment providers (**Stripe**, **PayPal**, **ApplePay**) and can easily be extended with new ones.
 
-### Implemented interfaces:
+The goal is to **separate object creation from its usage**, hide `new` calls inside factories, and make the system flexible and easy to extend.
 
-- `ILogger` – logging abstraction
-- `INotificationChannel` – abstraction for a single message-sending channel
-- `INotificationService` – abstraction for managing and sending notifications
+---
 
-### Implemented classes:
+## 🏗 Implemented Interfaces
 
-- `User` – represents a notification recipient with email, phone, and device token
-- `Logger` – logs messages to the console (implements `ILogger`)
-- `EmailNotification` – sends messages via Email (implements `INotificationChannel`)
-- `SMSNotification` – sends messages via SMS (implements `INotificationChannel`)
-- `PushNotification` – sends push notifications (implements `INotificationChannel`)
-- `NotificationService` – manages multiple notification channels and sends messages to all of them (implements `INotificationService`)
+- **`PaymentProvider`** – abstraction for a payment service with:
+  - `authorize(amount: number)`
+  - `capture(transactionId: string)`
+  - `refund(transactionId: string)`
+
+- **`PaymentProviderFactory`** – abstraction for factories that create `PaymentProvider` instances.
+
+---
+
+## 🛠 Implemented Classes
+
+- **StripePaymentProvider**, **PaypalPaymentProvider**, **ApplePaymentProvider** – simulate payment operations (via `console.log`)
+- **StripeFactory**, **PaypalFactory**, **AppleFactory** – create payment providers without using `new` directly in the main code
+- **PaymentContext** – accepts a factory and performs a full payment cycle
+
+---
 
 ## 🚀 How to Run
 
 1. **Install dependencies**:
    ```bash
    npm install
-2. **Run the application**:
+2. **Run with a specific provider**:
    ```bash
-   npm start
-3. **Run directly**:
-   ```bash
-   npx ts-node src/main.ts
+   npm start [stripe, paypal, apple] one of variants
